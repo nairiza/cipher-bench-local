@@ -40,3 +40,77 @@ CipherBench.renderHistory = function () {
     ul.appendChild(li);
   });
 };
+
+document.addEventListener("DOMContentLoaded", () => {
+  const algoEl = document.getElementById("algo-select");
+  const modeEl = document.getElementById("mode-select");
+  const paramEl = document.getElementById("param-input");
+  const inputEl = document.getElementById("input-text");
+  const outputEl = document.getElementById("output-text");
+  const entropyEl = document.getElementById("entropy-input");
+
+  function execute() {
+    try {
+      const result = CipherBench.runCipher(algoEl.value, inputEl.value, paramEl.value, modeEl.value);
+      outputEl.value = result;
+      CipherBench.renderFrequency(result);
+      CipherBench.storage.add({
+        algo: algoEl.value,
+        mode: modeEl.value,
+        preview: result.slice(0, 28) + (result.length > 28 ? "..." : "")
+      });
+      CipherBench.renderHistory();
+      CipherBench.toast("Operación completada.");
+    } catch (err) {
+      CipherBench.toast(err.message);
+    }
+  }
+
+  algoEl.addEventListener("change", CipherBench.updateParamUI);
+  document.getElementById("run-btn").addEventListener("click", execute);
+
+  document.getElementById("swap-btn").addEventListener("click", () => {
+    if (!outputEl.value) return;
+    inputEl.value = outputEl.value;
+    outputEl.value = "";
+    CipherBench.toast("Salida movida a entrada.");
+  });
+
+  document.getElementById("copy-btn").addEventListener("click", async () => {
+    try {
+      await CipherBench.io.copyText(outputEl.value);
+      CipherBench.toast("Resultado copiado al portapapeles.");
+    } catch (err) {
+      CipherBench.toast(err.message);
+    }
+  });
+
+  document.getElementById("export-btn").addEventListener("click", () => {
+    CipherBench.io.exportHistory();
+    CipherBench.toast("Sesión exportada en JSON.");
+  });
+
+  document.getElementById("clear-history-btn").addEventListener("click", () => {
+    CipherBench.storage.clear();
+    CipherBench.renderHistory();
+    CipherBench.toast("Historial limpiado.");
+  });
+
+  entropyEl.addEventListener("input", () => {
+    const res = CipherBench.calculateEntropy(entropyEl.value);
+    document.getElementById("m-bits").textContent = `${res.bits} bits`;
+    document.getElementById("m-level").textContent = res.level;
+    document.getElementById("m-pool").textContent = `${res.pool} chars`;
+    document.getElementById("m-len").textContent = res.length;
+    const bar = document.getElementById("entropy-bar");
+    bar.style.width = `${res.pct}%`;
+    bar.style.background = res.color;
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "Enter") execute();
+  });
+
+  CipherBench.updateParamUI();
+  CipherBench.renderHistory();
+});
