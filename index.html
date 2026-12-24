@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherBench Local — Laboratorio de Cifrado y Entropía</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="glass header">
+    <div>
+      <h1>CipherBench Local</h1>
+      <p class="subtitle">Laboratorio 100% offline de cifrado clásico, frecuencias y entropía</p>
+    </div>
+    <div class="header-actions">
+      <button id="export-btn" class="btn btn-ghost">Exportar JSON</button>
+      <button id="clear-history-btn" class="btn btn-danger">Limpiar historial</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="glass card">
+      <h2>Motor de Cifrado</h2>
+      <div class="controls-grid">
+        <label>
+          Algoritmo
+          <select id="algo-select">
+            <option value="caesar">César</option>
+            <option value="vigenere">Vigenère</option>
+            <option value="atbash">Atbash</option>
+            <option value="railfence">Rail Fence</option>
+          </select>
+        </label>
+        <label>
+          Modo
+          <select id="mode-select">
+            <option value="encrypt">Cifrar</option>
+            <option value="decrypt">Descifrar</option>
+          </select>
+        </label>
+        <label id="param-wrapper">
+          <span id="param-label">Desplazamiento (1-25)</span>
+          <input type="text" id="param-input" value="3" placeholder="Clave o número" />
+        </label>
+      </div>
+
+      <label class="field-block">
+        Texto de entrada
+        <textarea id="input-text" rows="4" placeholder="Escribe o pega el texto aquí..."></textarea>
+      </label>
+
+      <div class="btn-row">
+        <button id="run-btn" class="btn btn-primary">Ejecutar (Ctrl+Enter)</button>
+        <button id="swap-btn" class="btn btn-ghost">Intercambiar</button>
+        <button id="copy-btn" class="btn btn-ghost">Copiar salida</button>
+      </div>
+
+      <label class="field-block">
+        Resultado
+        <textarea id="output-text" rows="4" readonly placeholder="El resultado aparecerá aquí..."></textarea>
+      </label>
+    </section>
+
+    <section class="glass card">
+      <h2>Análisis de Frecuencias (A-Z)</h2>
+      <p class="muted" id="freq-summary">Procesa un texto para visualizar la distribución de caracteres.</p>
+      <div id="freq-chart" class="freq-chart"></div>
+    </section>
+
+    <section class="glass card">
+      <h2>Medidor de Entropía (Shannon)</h2>
+      <label class="field-block">
+        Contraseña o cadena a evaluar
+        <input type="text" id="entropy-input" placeholder="Ej. C4j4m4rc@!2026" />
+      </label>
+      <div class="entropy-bar-wrap">
+        <div id="entropy-bar" class="entropy-bar"></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric"><span>Entropía</span><strong id="m-bits">0.00 bits</strong></div>
+        <div class="metric"><span>Nivel</span><strong id="m-level">Sin datos</strong></div>
+        <div class="metric"><span>Alfabeto</span><strong id="m-pool">0 chars</strong></div>
+        <div class="metric"><span>Longitud</span><strong id="m-len">0</strong></div>
+      </div>
+    </section>
+
+    <section class="glass card">
+      <h2>Historial Local</h2>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/validators.js"></script>
+  <script src="js/ciphers/caesar.js"></script>
+  <script src="js/ciphers/vigenere.js"></script>
+  <script src="js/ciphers/atbashRail.js"></script>
+  <script src="js/ciphers/router.js"></script>
+  <script src="js/frequency.js"></script>
+  <script src="js/entropy.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/io.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
